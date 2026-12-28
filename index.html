@@ -29,6 +29,12 @@ footer{background:var(--dark);color:#d1d5db;padding:28px 5%;text-align:center;ma
 #adminArea{max-width:750px;margin:auto}.small{font-size:12px;color:var(--muted)}
 @media(max-width:760px){.layout{grid-template-columns:1fr}header{padding:12px 4%}.hero{padding:40px 6%}}
 </style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PANKAJ FAST FOOD">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
 <header>
@@ -138,5 +144,13 @@ function deleteFood(id){if(confirm("इस item को हटाएं?")){foods
 function renderAdmin(){document.getElementById("adminMenu").innerHTML=foods.map(f=>`<div class="cartline"><span>${f.name} — ${money(f.price)} (${f.type})</span><button class="secondary" onclick="deleteFood(${f.id})">Delete</button></div>`).join("")}
 document.getElementById("storeInfo").textContent=[settings.address,settings.hours].filter(Boolean).join(" • ")||"PANKAJ FAST FOOD";
 renderMenu();renderCart();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.log("PWA service worker:", err));
+  });
+}
 </script>
 </body></html>
