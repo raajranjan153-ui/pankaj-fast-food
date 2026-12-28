@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>PANKAJ FAST FOOD | Order Online</title>
+<style>
+:root{--dark:#111827;--orange:#f97316;--cream:#fff7ed;--muted:#6b7280;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;font-family:Arial, sans-serif;background:#f8fafc;color:#111827}
+header{background:var(--dark);color:white;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:900}.brand span{color:#fb923c}.tag{font-size:12px;color:#d1d5db}
+button{border:0;border-radius:10px;padding:11px 15px;background:var(--orange);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e5e7eb;color:#111827}button.dark{background:var(--dark)}
+.hero{padding:52px 6%;background:linear-gradient(110deg,#111827ee,#7c2d12dd),url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=80') center/cover;color:white}
+.hero h1{font-size:clamp(32px,5vw,54px);margin:0 0 12px}.hero p{max-width:600px;line-height:1.6;color:#ffedd5}
+.wrap{max-width:1150px;margin:auto;padding:26px 18px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.filters button{background:white;color:#374151;border:1px solid #e5e7eb}.filters button.active{background:var(--dark);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:17px}
+.food{background:white;border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;box-shadow:0 4px 15px #1118270a}
+.food img{width:100%;height:150px;object-fit:cover;background:#eee}.food-body{padding:14px}.food h3{margin:4px 0 7px}.food p{font-size:13px;color:var(--muted);min-height:32px}.price-row{display:flex;justify-content:space-between;align-items:center}
+.veg{color:var(--green);font-size:11px;font-weight:bold}.nonveg{color:#b91c1c;font-size:11px;font-weight:bold}
+.layout{display:grid;grid-template-columns:1.6fr 1fr;gap:22px}.panel{background:white;border:1px solid #e5e7eb;border-radius:16px;padding:18px;margin-bottom:18px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:9px;margin:6px 0 12px;font:inherit}
+.cartline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.total{font-size:20px;font-weight:900;display:flex;justify-content:space-between;margin:16px 0}
+footer{background:var(--dark);color:#d1d5db;padding:28px 5%;text-align:center;margin-top:30px}
+.hidden{display:none!important}.notice{background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:10px;font-size:13px;color:#9a3412}
+#adminArea{max-width:750px;margin:auto}.small{font-size:12px;color:var(--muted)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}header{padding:12px 4%}.hero{padding:40px 6%}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">🍔 PANKAJ <span>FAST FOOD</span></div><div class="tag">Fresh • Tasty • Made with Love</div></div>
+ <div style="display:flex;gap:8px"><button class="secondary" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">🛒 Cart <b id="cartCount">0</b></button><button class="dark" onclick="showAdmin()">Admin</button></div>
+</header>
+<section class="hero">
+ <div style="max-width:1100px;margin:auto">
+  <div style="color:#fdba74;font-weight:bold;letter-spacing:2px">WELCOME TO PANKAJ FAST FOOD</div>
+  <h1>स्वाद ऐसा, जो याद रह जाए! 😋</h1>
+  <p>आपका पसंदीदा Veg और Non-Veg खाना अब ऑनलाइन ऑर्डर करें। Dine-in और Takeaway के विकल्प भी उपलब्ध।</p>
+  <button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Order Food Now →</button>
+ </div>
+</section>
+<main class="wrap" id="shopArea">
+ <div class="section-title"><div><h2 style="margin-bottom:4px">Our Menu / हमारा मेन्यू</h2><div class="small">अपना पसंदीदा खाना चुनें</div></div><input id="search" style="max-width:240px;margin:0" placeholder="खाना खोजें..." oninput="renderMenu()"></div>
+ <div class="filters">
+  <button class="active" data-filter="All" onclick="setFilter('All',this)">All Foods</button>
+  <button data-filter="Veg" onclick="setFilter('Veg',this)">🟢 Veg</button>
+  <button data-filter="Non-Veg" onclick="setFilter('Non-Veg',this)">🔴 Non-Veg</button>
+  <button data-filter="Fast Food" onclick="setFilter('Fast Food',this)">🍔 Fast Food</button>
+  <button data-filter="Rice" onclick="setFilter('Rice',this)">🍚 Rice</button>
+ </div>
+ <div class="layout">
+  <section id="menu"><div class="grid" id="foodGrid"></div></section>
+  <aside id="cart">
+   <div class="panel">
+    <h2 style="margin-top:0">🛒 Your Cart</h2><div id="cartItems"><p class="small">आपका कार्ट खाली है।</p></div>
+    <div class="total"><span>Total</span><span id="total">₹0</span></div>
+    <h3>Order Details</h3>
+    <label>नाम / Name</label><input id="custName" placeholder="आपका नाम">
+    <label>मोबाइल / Mobile</label><input id="custPhone" inputmode="tel" placeholder="10 digit mobile number">
+    <label>Order Type</label><select id="orderType" onchange="toggleAddress()"><option>Takeaway</option><option>Home Delivery</option><option>Dine-in</option></select>
+    <div id="addressWrap" class="hidden"><label>Delivery Address</label><textarea id="custAddress" rows="2" placeholder="पूरा पता"></textarea></div>
+    <label>Special Instructions</label><input id="instructions" placeholder="कम तीखा, बिना प्याज आदि">
+    <button style="width:100%" onclick="placeOrder()">Place Order / ऑर्डर करें</button>
+    <p class="small">Demo checkout: ऑर्डर WhatsApp पर भेजने के लिए दुकान का नंबर Admin Settings में जोड़ें।</p>
+   </div>
+   <div class="panel"><h3>📍 Visit Our Store</h3><p class="small">दुकान का पता और समय Admin Settings से अपडेट करें।</p><div id="storeInfo">PANKAJ FAST FOOD</div></div>
+  </aside>
+ </div>
+</main>
+<section id="adminArea" class="wrap hidden">
+ <div class="panel">
+  <div class="section-title"><h2>⚙️ Admin Dashboard</h2><button class="secondary" onclick="hideAdmin()">Back to Shop</button></div>
+  <div class="notice">यह शुरुआती डेमो Admin है। इस ब्राउज़र में बदलाव सेव होंगे। सार्वजनिक वेबसाइट पर सुरक्षित लॉगिन और ऑनलाइन डेटाबेस जोड़ना अगला चरण है।</div>
+  <h3>Shop Settings</h3><label>WhatsApp Number (country code सहित, जैसे 91XXXXXXXXXX)</label><input id="waNumber" placeholder="91XXXXXXXXXX">
+  <label>Shop Address</label><input id="shopAddress" placeholder="दुकान का पता">
+  <label>Opening Hours</label><input id="shopHours" placeholder="सुबह 9 से रात 10 बजे">
+  <button onclick="saveSettings()">Save Shop Settings</button>
+  <hr style="border:0;border-top:1px solid #eee;margin:22px 0">
+  <h3>Add New Food Item</h3><label>Food Name</label><input id="newName" placeholder="जैसे Paneer Roll">
+  <label>Price (₹)</label><input id="newPrice" type="number" min="1" placeholder="100">
+  <label>Category</label><select id="newType"><option>Veg</option><option>Non-Veg</option></select>
+  <label>Food Group</label><select id="newGroup"><option>Fast Food</option><option>Rice</option><option>Other</option></select>
+  <label>Image URL (optional)</label><input id="newImage" placeholder="https://...">
+  <button onclick="addFood()">Add Food Item</button>
+  <h3 style="margin-top:25px">Manage Menu</h3><div id="adminMenu"></div>
+ </div>
+</section>
+<footer><b>PANKAJ FAST FOOD</b><br>Fresh Food • Great Taste • Happy Moments<br><span class="small">Website demo • Hindi + English</span></footer>
+<script>
+const defaults=[
+ {id:1,name:"Veg Burger",price:60,type:"Veg",group:"Fast Food",desc:"Fresh and delicious veg burger",img:"https://images.unsplash.com/photo-1520072959219-c595dc870360?auto=format&fit=crop&w=700&q=80"},
+ {id:2,name:"Chicken Burger",price:100,type:"Non-Veg",group:"Fast Food",desc:"Juicy chicken burger",img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=700&q=80"},
+ {id:3,name:"Veg Chowmein",price:70,type:"Veg",group:"Fast Food",desc:"Street-style noodles",img:"https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=700&q=80"},
+ {id:4,name:"Chicken Chowmein",price:110,type:"Non-Veg",group:"Fast Food",desc:"Hot and spicy chicken noodles",img:"https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=700&q=80"},
+ {id:5,name:"Veg Fried Rice",price:90,type:"Veg",group:"Rice",desc:"Rice tossed with fresh vegetables",img:"https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=700&q=80"},
+ {id:6,name:"Chicken Biryani",price:160,type:"Non-Veg",group:"Rice",desc:"Aromatic chicken biryani",img:"https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=700&q=80"}
+];
+let foods=JSON.parse(localStorage.getItem("pff_foods")||"null")||defaults;
+let cart={},filter="All",settings=JSON.parse(localStorage.getItem("pff_settings")||"{}");
+if(!settings.wa){settings.wa="918084650150";localStorage.setItem("pff_settings",JSON.stringify(settings));}
+function money(n){return "₹"+n}
+function renderMenu(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=foods.filter(f=>(filter==="All"||f.type===filter||f.group===filter)&&f.name.toLowerCase().includes(q));
+ document.getElementById("foodGrid").innerHTML=list.map(f=>`<article class="food"><img src="${f.img||'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&q=80'}" onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&q=80'"><div class="food-body"><div class="${f.type==='Veg'?'veg':'nonveg'}">${f.type==='Veg'?'🟢 VEG':'🔴 NON-VEG'}</div><h3>${f.name}</h3><p>${f.desc||'Freshly prepared for you'}</p><div class="price-row"><b>${money(f.price)}</b><button onclick="addCart(${f.id})">+ Add</button></div></div></article>`).join("")||"<p>No food found.</p>";
+}
+function setFilter(v,b){filter=v;document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderMenu()}
+function addCart(id){cart[id]=(cart[id]||0)+1;renderCart()}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
+function renderCart(){
+ let entries=Object.entries(cart);let total=0;
+ document.getElementById("cartItems").innerHTML=entries.length?entries.map(([id,n])=>{let f=foods.find(x=>x.id==id);if(!f)return "";total+=f.price*n;return `<div class="cartline"><div><b>${f.name}</b><br><span class="small">${money(f.price)} × ${n}</span></div><div><button class="secondary" onclick="changeQty(${id},-1)">−</button> ${n} <button onclick="changeQty(${id},1)">+</button></div></div>`}).join(""):"<p class='small'>आपका कार्ट खाली है।</p>";
+ document.getElementById("total").textContent=money(total);document.getElementById("cartCount").textContent=entries.reduce((a,[,n])=>a+n,0);
+}
+function toggleAddress(){document.getElementById("addressWrap").classList.toggle("hidden",document.getElementById("orderType").value!=="Home Delivery")}
+function placeOrder(){
+ let entries=Object.entries(cart);if(!entries.length)return alert("पहले खाने का आइटम चुनें।");
+ let name=document.getElementById("custName").value.trim(),phone=document.getElementById("custPhone").value.trim();
+ if(!name||!phone)return alert("कृपया नाम और मोबाइल नंबर भरें।");
+ if(!/^[0-9+ -]{10,15}$/.test(phone))return alert("मोबाइल नंबर जांचें।");
+ let type=document.getElementById("orderType").value,address=document.getElementById("custAddress").value.trim();
+ if(type==="Home Delivery"&&!address)return alert("Delivery address भरें।");
+ let total=0,lines=entries.map(([id,n])=>{let f=foods.find(x=>x.id==id);total+=f.price*n;return `${f.name} x ${n} = ₹${f.price*n}`});
+ let msg=`*PANKAJ FAST FOOD ORDER*%0AName: ${encodeURIComponent(name)}%0AMobile: ${encodeURIComponent(phone)}%0AType: ${encodeURIComponent(type)}%0A${type==='Home Delivery'?'Address: '+encodeURIComponent(address)+'%0A':''}Items:%0A${encodeURIComponent(lines.join('\n'))}%0ATotal: ₹${total}%0ANote: ${encodeURIComponent(document.getElementById("instructions").value)}`;
+ let wa=(settings.wa||"").replace(/\D/g,"");
+ if(!wa){alert("Order summary तैयार है। Admin में WhatsApp नंबर जोड़ने के बाद ग्राहक सीधे WhatsApp पर ऑर्डर भेज पाएंगे।");return}
+ window.open(`https://wa.me/${wa}?text=${msg}`,"_blank");
+}
+function showAdmin(){document.getElementById("shopArea").classList.add("hidden");document.getElementById("adminArea").classList.remove("hidden");document.getElementById("waNumber").value=settings.wa||"";document.getElementById("shopAddress").value=settings.address||"";document.getElementById("shopHours").value=settings.hours||"";renderAdmin()}
+function hideAdmin(){document.getElementById("adminArea").classList.add("hidden");document.getElementById("shopArea").classList.remove("hidden")}
+function saveSettings(){settings={wa:document.getElementById("waNumber").value,address:document.getElementById("shopAddress").value,hours:document.getElementById("shopHours").value};localStorage.setItem("pff_settings",JSON.stringify(settings));document.getElementById("storeInfo").textContent=[settings.address,settings.hours].filter(Boolean).join(" • ")||"PANKAJ FAST FOOD";alert("Settings saved on this device.");}
+function addFood(){let name=document.getElementById("newName").value.trim(),price=Number(document.getElementById("newPrice").value);if(!name||price<=0)return alert("Food name और सही price भरें।");foods.push({id:Date.now(),name,price,type:document.getElementById("newType").value,group:document.getElementById("newGroup").value,desc:"Freshly prepared",img:document.getElementById("newImage").value});localStorage.setItem("pff_foods",JSON.stringify(foods));renderAdmin();renderMenu();alert("Food item added.");}
+function deleteFood(id){if(confirm("इस item को हटाएं?")){foods=foods.filter(f=>f.id!==id);localStorage.setItem("pff_foods",JSON.stringify(foods));renderAdmin();renderMenu()}}
+function renderAdmin(){document.getElementById("adminMenu").innerHTML=foods.map(f=>`<div class="cartline"><span>${f.name} — ${money(f.price)} (${f.type})</span><button class="secondary" onclick="deleteFood(${f.id})">Delete</button></div>`).join("")}
+document.getElementById("storeInfo").textContent=[settings.address,settings.hours].filter(Boolean).join(" • ")||"PANKAJ FAST FOOD";
+renderMenu();renderCart();
+</script>
+</body></html>
